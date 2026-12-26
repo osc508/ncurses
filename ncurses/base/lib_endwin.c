@@ -42,6 +42,7 @@
 */
 
 #include <curses.priv.h>
+#include <nc_a11y.h>
 
 MODULE_ID("$Id: lib_endwin.c,v 1.34 2026/09/19 23:04:39 tom Exp $")
 
@@ -57,6 +58,7 @@ NCURSES_SP_NAME(endwin)(NCURSES_SP_DCL0)
 	bool save_meta = SP_PARM->_use_meta;
 	bool suspended = FALSE;
 
+	_nc_a11y_close(SP_PARM);
 	if (SP_PARM->_endwin != ewSuspend) {
 #if USE_TERM_DRIVER
 	    TERMINAL_CONTROL_BLOCK *TCB = TCBOf(SP_PARM);

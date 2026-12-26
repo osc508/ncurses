@@ -32,6 +32,7 @@
  ****************************************************************************/
 
 #include "form.priv.h"
+#include "nc_a11y.h"
 
 MODULE_ID("$Id: frm_post.c,v 1.15 2024/07/27 18:35:02 tom Exp $")
 
@@ -84,6 +85,7 @@ post_form(FORM *form)
   Call_Hook(form, fieldinit);
 
   _nc_Refresh_Current_Field(form);
+  _nc_Describe_Form(form);
   RETURN(E_OK);
 }
 
@@ -111,6 +113,8 @@ unpost_form(FORM *form)
 
   if (form->status & _IN_DRIVER)
     RETURN(E_BAD_STATE);
+
+  _nc_a11y_remove(form);
 
   Call_Hook(form, fieldterm);
   Call_Hook(form, formterm);

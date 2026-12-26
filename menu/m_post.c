@@ -330,6 +330,7 @@ post_menu(MENU *menu)
   Call_Hook(menu, iteminit);
 
   _nc_Show_Menu(menu);
+  _nc_Describe_Menu(menu);
 
   RETURN(E_OK);
 }
@@ -360,6 +361,8 @@ unpost_menu(MENU *menu)
 
   if (!(menu->status & _POSTED))
     RETURN(E_NOT_POSTED);
+
+  _nc_a11y_remove(menu);
 
   Call_Hook(menu, itemterm);
   Call_Hook(menu, menuterm);

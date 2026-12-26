@@ -187,6 +187,8 @@ extern FORM_EXPORT(int) _nc_Set_Form_Page (FORM*, int, FIELD*);
 extern FORM_EXPORT(int) _nc_Refresh_Current_Field (FORM*);
 extern FORM_EXPORT(FIELD *) _nc_First_Active_Field (FORM*);
 extern FORM_EXPORT(bool) _nc_Internal_Validation (FORM*);
+extern FORM_EXPORT(void) _nc_Describe_Form (FORM*);
+extern FORM_EXPORT(void) _nc_Set_Invalid_Field (const FIELD*, bool);
 extern FORM_EXPORT(int) _nc_Set_Current_Field (FORM*, FIELD*);
 extern FORM_EXPORT(int) _nc_Position_Form_Cursor (FORM*);
 extern FORM_EXPORT(void) _nc_Unset_Current_Field(FORM *form);

@@ -32,6 +32,7 @@
  ****************************************************************************/
 
 #include "form.priv.h"
+#include "nc_a11y.h"
 
 MODULE_ID("$Id: frm_driver.c,v 1.138 2026/06/06 09:59:40 tom Exp $")
 
@@ -3245,7 +3246,11 @@ _nc_Internal_Validation(FORM *form)
       (!(Field_Has_Option(field, O_PASSOK))))
     {
       if (!Check_Field(form, field->type, field, (TypeArgument *)(field->arg)))
-	return FALSE;
+	{
+	  _nc_Set_Invalid_Field(field, TRUE);
+	  return FALSE;
+	}
+      _nc_Set_Invalid_Field(field, FALSE);
       ClrStatus(form, _FCHECK_REQUIRED);
       SetStatus(field, _CHANGED);
       Synchronize_Linked_Fields(field);
@@ -4397,6 +4402,8 @@ form_driver(FORM *form, int c)
   if (!(form->status & _POSTED))
     RETURN(E_NOT_POSTED);
 
+  _nc_a11y_use(form);
+
   if ((c >= MIN_FORM_COMMAND && c <= MAX_FORM_COMMAND) &&
       ((bindings[c - MIN_FORM_COMMAND].keycode & Key_Mask) == c))
     {
@@ -4600,6 +4607,8 @@ form_driver_w(FORM *form, int type, wchar_t c)
 
   if (!(form->status & _POSTED))
     RETURN(E_NOT_POSTED);
+
+  _nc_a11y_use(form);
 
   /* check if this is a keycode or a (wide) char */
   if (type == KEY_CODE_YES)
