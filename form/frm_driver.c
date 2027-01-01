@@ -3134,9 +3134,10 @@ CR_Next_Choice(FORM *form)
 
   T((T_CALLED("CR_Next_Choice(%p)"), (void *)form));
   Synchronize_Buffer(form);
-  returnCode((Next_Choice(form, field->type, field, (TypeArgument *)(field->arg)))
-	     ? E_OK
-	     : E_REQUEST_DENIED);
+  if (!Next_Choice(form, field->type, field, (TypeArgument *)(field->arg)))
+    returnCode(E_REQUEST_DENIED);
+  _nc_Say_Choice(form);
+  returnCode(E_OK);
 }
 
 /*---------------------------------------------------------------------------
@@ -3155,9 +3156,10 @@ CR_Previous_Choice(FORM *form)
 
   T((T_CALLED("CR_Previous_Choice(%p)"), (void *)form));
   Synchronize_Buffer(form);
-  returnCode((Previous_Choice(form, field->type, field, (TypeArgument *)(field->arg)))
-	     ? E_OK
-	     : E_REQUEST_DENIED);
+  if (!Previous_Choice(form, field->type, field, (TypeArgument *)(field->arg)))
+    returnCode(E_REQUEST_DENIED);
+  _nc_Say_Choice(form);
+  returnCode(E_OK);
 }
 /*----------------------------------------------------------------------------
   End of Routines for Choice Requests

@@ -319,6 +319,35 @@ describe(void *owner, struct osc508_tree *tree, struct osc508_element *root)
     }
 }
 
+/*---------------------------------------------------------------------------
+|   Facility      :  libnform
+|   Function      :  void _nc_Say_Choice(const FORM *)
+|
+|   Description   :  Have screen readers say the choice that is in the current
+|                    field now.  They keep quiet when the text of a field
+|                    changes without typing.
+|
+|   Return Values :  -
++--------------------------------------------------------------------------*/
+FORM_EXPORT(void)
+_nc_Say_Choice(const FORM *form)
+{
+  const FIELD *field = form->current;
+  struct osc508_tree *tree;
+
+  if (Field_Has_Option(field, O_PUBLIC) && (tree = osc508_tree_new()) != NULL)
+    {
+      struct osc508_element *result = osc508_add(tree, NULL,
+						 OSC508_ROLE_TEXTBOX, "choice");
+      const char *text;
+
+      describe_value(form, field, tree, result);
+      if ((text = _nc_a11y_text(tree, result->value)) != NULL)
+	_nc_a11y_announce(text);
+      osc508_tree_free(tree);
+    }
+}
+
 /*
  * Move to the field which a screen reader's user clicked on, or whose value is
  * to be changed.

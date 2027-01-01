@@ -192,6 +192,7 @@ extern FORM_EXPORT(char **) _nc_Enum_Choices (const void *, int *);
 extern FORM_EXPORT(bool) _nc_Integer_Range (const void *, long *, long *);
 extern FORM_EXPORT(bool) _nc_Numeric_Range (const void *, double *, double *);
 extern FORM_EXPORT(void) _nc_Set_Invalid_Field (const FIELD*, bool);
+extern FORM_EXPORT(void) _nc_Say_Choice (const FORM*);
 extern FORM_EXPORT(int) _nc_Set_Current_Field (FORM*, FIELD*);
 extern FORM_EXPORT(int) _nc_Position_Form_Cursor (FORM*);
 extern FORM_EXPORT(void) _nc_Unset_Current_Field(FORM *form);

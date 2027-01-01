@@ -375,6 +375,18 @@ _nc_a11y_sync(SCREEN *sp, WINDOW *win)
     return TRUE;
 }
 
+/*
+ * Have a screen reader say something that it wouldn't notice by itself.
+ */
+NCURSES_EXPORT(void)
+_nc_a11y_announce(const char *text)
+{
+    if (client != NULL) {
+	flush_screen(client_sp);
+	(void) osc508_announce(client, text, OSC508_PRIORITY_POLITE);
+    }
+}
+
 NCURSES_EXPORT(TRIES *)
 _nc_a11y_keys(void)
 {

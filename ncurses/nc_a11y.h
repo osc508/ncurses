@@ -71,6 +71,7 @@ extern NCURSES_EXPORT(const char *) _nc_a11y_text (struct osc508_tree *, const c
 extern NCURSES_EXPORT(char *) _nc_a11y_put (char *, unsigned long);
 extern NCURSES_EXPORT(const char *) _nc_a11y_screen_text (struct osc508_tree *, WINDOW *, int, int, int);
 extern NCURSES_EXPORT(const char *) _nc_a11y_heading (struct osc508_tree *, WINDOW *);
+extern NCURSES_EXPORT(void) _nc_a11y_announce (const char *);
 
 /* for wgetch() and endwin() */
 #define KEY_A11Y_CSI	(KEY_MAX + 0x1000)	/* far from extended keys */
