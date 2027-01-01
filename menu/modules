@@ -33,6 +33,7 @@
 
 @ base
 # Library objects
+m_a11y		lib		$(srcdir)	$(HEADER_DEPS)
 m_attribs	lib		$(srcdir)	$(HEADER_DEPS)
 m_cursor	lib		$(srcdir)	$(HEADER_DEPS)
 m_driver	lib		$(srcdir)	$(HEADER_DEPS)

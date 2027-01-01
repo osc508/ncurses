@@ -232,6 +232,8 @@ menu_driver(MENU *menu, int c)
   if (!(menu->status & _POSTED))
     RETURN(E_NOT_POSTED);
 
+  _nc_a11y_use(menu);
+
   item = menu->curitem;
 
   my_top_row = menu->toprow;

@@ -43,6 +43,7 @@
 /* *INDENT-OFF* */
 
 #include "curses.priv.h"
+#include "nc_a11y.h"
 
 #define NCURSES_OPAQUE_MENU 0
 
@@ -117,6 +118,7 @@ extern MENU_EXPORT_VAR(MENU) _nc_Default_Menu;
 #define UChar(c)	((unsigned char)(c))
 
 /* Internal functions. */
+extern MENU_EXPORT(void) _nc_Describe_Menu (MENU *);
 extern MENU_EXPORT(void) _nc_Draw_Menu (const MENU *);
 extern MENU_EXPORT(void) _nc_Show_Menu (const MENU *);
 extern MENU_EXPORT(void) _nc_Calculate_Item_Length_and_Width (MENU *);

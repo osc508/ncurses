@@ -283,6 +283,28 @@ static FIELDTYPE typeTHIS =
 
 FORM_EXPORT_VAR(FIELDTYPE *) TYPE_INTEGER = &typeTHIS;
 
+/*---------------------------------------------------------------------------
+|   Facility      :  libnform
+|   Function      :  bool _nc_Integer_Range(const void *argp, long *low, long *high)
+|
+|   Description   :  Get the range which a field of this type allows, to
+|                    describe it to screen readers.
+|
+|   Return Values :  TRUE if there is a range
++--------------------------------------------------------------------------*/
+FORM_EXPORT(bool)
+_nc_Integer_Range(const void *argp, long *low, long *high)
+{
+  const thisARG *args = (const thisARG *)argp;
+
+  /* as when checking the field, there is no range unless one is higher */
+  if (args == NULL || args->low >= args->high)
+    return FALSE;
+  *low = args->low;
+  *high = args->high;
+  return TRUE;
+}
+
 #if NCURSES_INTEROP_FUNCS
 /* The next routines are to simplify the use of ncurses from
    programming languages with restrictions on interop with C level

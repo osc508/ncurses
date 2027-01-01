@@ -43,6 +43,7 @@
 
 #define NEED_KEY_EVENT
 #include <curses.priv.h>
+#include <nc_a11y.h>
 
 MODULE_ID("$Id: lib_getch.c,v 1.161 2026/09/19 10:41:15 tom Exp $")
 
@@ -352,6 +353,15 @@ fifo_clear(SCREEN *sp)
 
 static int kgetch(SCREEN *, bool EVENTLIST_2nd(_nc_eventlist *));
 
+#if NCURSES_SP_FUNCS
+#define NCURSES_SP_ARGx1 sp,
+#else
+#define NCURSES_SP_ARGx1
+#endif
+
+#define A11Y_TIMEOUT	1000	/* msecs to wait for the rest of a message */
+#define A11Y_ESCDELAY	50	/* the same, if it may be the Escape key */
+
 static void
 recur_wrefresh(WINDOW *win)
 {
@@ -416,6 +426,56 @@ recur_wgetnstr(WINDOW *win, char *buf)
     return rc;
 }
 
+/*
+ * Read the rest of a message from the terminal, which is for us rather than for
+ * the application.
+ */
+static void
+read_a11y_message(SCREEN *sp, int key EVENTLIST_2nd(_nc_eventlist * evl))
+{
+    bool more = _nc_a11y_start_message(key);
+    int failed = 0;
+
+    while (more && failed < 3) {
+	int ch;
+
+	if (head == -1) {
+	    if (!check_mouse_activity(sp, A11Y_TIMEOUT EVENTLIST_2nd(evl)))
+		break;
+	    fifo_push(sp EVENTLIST_2nd(evl));
+	}
+	ch = fifo_pull(sp);
+	if (ch == ERR) {
+	    ++failed;		/* perhaps a signal */
+	} else if (ch >= KEY_MIN) {
+	    safe_ungetch(sp, ch);
+	    break;
+	} else {
+	    more = _nc_a11y_feed(ch);
+	}
+    }
+}
+
+/*
+ * Read a key as kgetch() does, but for a window whose application wants to see
+ * escape sequences as they are.  Only look for messages from the terminal.
+ */
+static int
+a11y_getch(SCREEN *sp EVENTLIST_2nd(_nc_eventlist * evl))
+{
+    TRIES *save_keys = sp->_keytry;
+    int save_delay = GetEscdelay(sp);
+    int ch;
+
+    sp->_keytry = _nc_a11y_keys();
+    if (save_delay > A11Y_ESCDELAY)
+	NCURSES_SP_NAME(set_escdelay) (NCURSES_SP_ARGx1 A11Y_ESCDELAY);
+    ch = kgetch(sp, FALSE EVENTLIST_2nd(evl));
+    NCURSES_SP_NAME(set_escdelay) (NCURSES_SP_ARGx1 save_delay);
+    sp->_keytry = save_keys;
+    return ch;
+}
+
 NCURSES_EXPORT(int)
 _nc_wgetch(WINDOW *win,
 	   int *result,
@@ -425,6 +485,7 @@ _nc_wgetch(WINDOW *win,
     SCREEN *sp;
     int ch;
     int rc = 0;
+    bool a11y;
 #ifdef NCURSES_WGETCH_EVENTS
     int event_delay = -1;
 #endif
@@ -490,7 +551,9 @@ _nc_wgetch(WINDOW *win,
     if (win->_use_keypad != sp->_keypad_on)
 	_nc_keypad(sp, win->_use_keypad);	/* sets sp->_keypad_on */
 
+  read_again:
     recur_wrefresh(win);
+    a11y = _nc_a11y_sync(sp, win);
 
     if ((win->_delay >= 0) || (IsCbreak(sp) > 1)) {
 	if (head == -1) {	/* fifo is empty */
@@ -540,6 +603,11 @@ _nc_wgetch(WINDOW *win,
 
 	do {
 	    ch = kgetch(sp, win->_notimeout EVENTLIST_2nd(evl));
+	    if (runcount > 0 && is_a11y_key(ch)) {
+		read_a11y_message(sp, ch EVENTLIST_2nd(evl));
+		ch = KEY_MOUSE;
+		break;
+	    }
 	    if (ch == KEY_MOUSE) {
 		++runcount;
 		if (sp->_mouse_inline(sp))
@@ -572,10 +640,17 @@ _nc_wgetch(WINDOW *win,
 		ch = KEY_MOUSE;
 	    }
 	}
+    } else if (a11y) {
+	ch = a11y_getch(sp EVENTLIST_2nd(evl));
     } else {
 	if (head == -1)
 	    fifo_push(sp EVENTLIST_2nd(evl));
 	ch = fifo_pull(sp);
+    }
+
+    if (is_a11y_key(ch)) {
+	read_a11y_message(sp, ch EVENTLIST_2nd(evl));
+	goto read_again;
     }
 
     if (ch == ERR) {

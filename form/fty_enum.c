@@ -430,6 +430,24 @@ static FIELDTYPE typeENUM =
 
 FORM_EXPORT_VAR(FIELDTYPE *) TYPE_ENUM = &typeENUM;
 
+/*---------------------------------------------------------------------------
+|   Facility      :  libnform
+|   Function      :  char **_nc_Enum_Choices(const void *argp, int *count)
+|
+|   Description   :  Get the values which a field of this type can have, to
+|                    describe it to screen readers.
+|
+|   Return Values :  The values, which belong to the field
++--------------------------------------------------------------------------*/
+FORM_EXPORT(char **)
+_nc_Enum_Choices(const void *argp, int *count)
+{
+  const enumARG *args = (const enumARG *)argp;
+
+  *count = (args != NULL && args->kwds != NULL) ? args->count : 0;
+  return (*count > 0) ? args->kwds : NULL;
+}
+
 #if NCURSES_INTEROP_FUNCS
 /* The next routines are to simplify the use of ncurses from
    programming languages with restrictions on interop with C level

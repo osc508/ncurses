@@ -34,6 +34,7 @@
 
 @ base
 # Library objects
+frm_a11y	lib		$(srcdir)	$(HEADER_DEPS)
 f_trace		lib		$(srcdir)	$(HEADER_DEPS)
 fld_arg		lib		$(srcdir)	$(HEADER_DEPS)
 fld_attr	lib		$(srcdir)	$(HEADER_DEPS)
