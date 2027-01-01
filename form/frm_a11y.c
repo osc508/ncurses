@@ -232,6 +232,9 @@ describe(void *owner, struct osc508_tree *tree, struct osc508_element *root)
       result->multiline = !Single_Line_Field(field);
       result->readonly = !Field_Has_Option(field, O_EDIT);
       result->secret = !Field_Has_Option(field, O_PUBLIC);
+      /* without O_NULLOK, the field's type also checks it when it is blank */
+      result->required = (field->type != NULL
+			  && !Field_Has_Option(field, O_NULLOK));
       result->invalid = (field == invalid_field);
       result->actions = OSC508_ACTION_CLICK;
       if (!result->secret)

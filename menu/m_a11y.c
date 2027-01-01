@@ -20,7 +20,10 @@
 #define item_width(menu,win,item) \
 	Min((menu)->itemlen, getmaxx(win) - (item_col(menu, win, item) - getbegx(win)))
 
-/* The marks which applications write into the names of items. */
+/*
+ * The marks which applications write into the names of items.  Those with an M
+ * are on too, in another way, which is not the same as being partly checked.
+ */
 typedef struct
   {
     enum osc508_state checked;
@@ -43,12 +46,12 @@ marks[] =
   {"< >", OSC508_FALSE},
   {"<*>", OSC508_TRUE},
   {"<X>", OSC508_TRUE},
-  {"<M>", OSC508_MIXED},
+  {"<M>", OSC508_TRUE},
   {"-*-", OSC508_TRUE},
-  {"-M-", OSC508_MIXED},
+  {"-M-", OSC508_TRUE},
   {"{ }", OSC508_FALSE},
   {"{*}", OSC508_TRUE},
-  {"{M}", OSC508_MIXED}
+  {"{M}", OSC508_TRUE}
 };
 
 /*
@@ -69,6 +72,8 @@ parse_label(struct osc508_tree *tree, const char *string, LABEL * result)
       if (!strncmp(text, marks[n].text, 3) && (text[3] == ' ' || !text[3]))
 	{
 	  result->checked = marks[n].checked;
+	  if (text[1] == 'M')
+	    result->more = "module";
 	  text += text[3] ? 4 : 3;
 	  break;
 	}
@@ -77,7 +82,11 @@ parse_label(struct osc508_tree *tree, const char *string, LABEL * result)
   if (len > 4
       && (!strcmp(text + len - 4, "--->") || !strcmp(text + len - 4, "----")))
     {
-      result->more = (text[len - 1] == '>') ? "submenu" : "empty submenu";
+      const char *submenu = (text[len - 1] == '>') ? "submenu" : "empty submenu";
+
+      result->more = ((result->more != NULL)
+		      ? osc508_text(tree, "%s, %s", result->more, submenu)
+		      : submenu);
       len -= 4;
       while (len > 0 && text[len - 1] == ' ')
 	--len;
@@ -203,9 +212,10 @@ describe_item(const MENU *menu, const ITEM *item, struct osc508_tree *tree,
   result->description = label.more;
 
   result->checked = label.checked;
-  if (!(menu->opt & O_ONEVALUE) && (item->opt & O_SELECTABLE))
-    result->checked = OSC508_BOOL(item->value);
-  result->selected = OSC508_BOOL(item == menu->curitem);
+  /* if there can be several values, these are what the user has picked */
+  result->selected = OSC508_BOOL((menu->opt & O_ONEVALUE)
+				 ? item == menu->curitem
+				 : item->value);
   result->disabled = !(item->opt & O_SELECTABLE);
   result->pos = item->index + 1;
   result->size = menu->nitems;

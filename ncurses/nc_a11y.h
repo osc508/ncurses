@@ -22,11 +22,17 @@
  */
 #define osc508_add           _nc_osc508_add
 #define osc508_announce      _nc_osc508_announce
+#define osc508_byte_index    _nc_osc508_byte_index
 #define osc508_clear         _nc_osc508_clear
+#define osc508_clip_bounds   _nc_osc508_clip_bounds
 #define osc508_close         _nc_osc508_close
+#define osc508_code_points   _nc_osc508_code_points
+#define osc508_connect_list  _nc_osc508_connect_list
 #define osc508_feed          _nc_osc508_feed
 #define osc508_format        _nc_osc508_format
 #define osc508_new           _nc_osc508_new
+#define osc508_next_part     _nc_osc508_next_part
+#define osc508_one_line      _nc_osc508_one_line
 #define osc508_publish       _nc_osc508_publish
 #define osc508_resume        _nc_osc508_resume
 #define osc508_set_bounds    _nc_osc508_set_bounds
@@ -42,6 +48,8 @@
 #define osc508_text          _nc_osc508_text
 #define osc508_tree_free     _nc_osc508_tree_free
 #define osc508_tree_new      _nc_osc508_tree_new
+#define osc508_union_bounds  _nc_osc508_union_bounds
+#define osc508_utf8          _nc_osc508_utf8
 #define osc508_wanted        _nc_osc508_wanted
 
 #include "osc508.h"
