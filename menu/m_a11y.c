@@ -248,6 +248,8 @@ describe(void *owner, struct osc508_tree *tree, struct osc508_element *root)
   list = osc508_add(tree, root, OSC508_ROLE_LISTBOX, key);
   list->label = heading;
   list->multiselectable = !(menu->opt & O_ONEVALUE);
+  if (menu->rows == 1 && menu->cols > 1)
+    list->orientation = OSC508_ORIENTATION_HORIZONTAL;
   osc508_set_bounds(list, getbegx(win), getbegy(win),
 		    getmaxx(win), getmaxy(win));
 

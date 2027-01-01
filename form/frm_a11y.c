@@ -203,6 +203,77 @@ field_key(struct osc508_tree *tree, const char *parent, const FIELD *field)
   return osc508_text(tree, "%s/%d", parent, field->index);
 }
 
+/* A field with fixed choices can be changed without typing. */
+enum
+{
+  NEXT_CHOICE = 1,
+  PREV_CHOICE
+};
+
+static const struct osc508_custom_action choose[] =
+{
+  {NEXT_CHOICE, "Next choice"},
+  {PREV_CHOICE, "Previous choice"}
+};
+
+/* Too many choices would take long to listen to. */
+#define MAX_CHOICES 12
+
+/*
+ * Say what may be typed into a field, if it has one of a few values or is a
+ * number in a range.
+ */
+static void
+describe_type(const FIELD *field, struct osc508_tree *tree,
+	      struct osc508_element *result)
+{
+  long low, high;
+  double from, to;
+
+  if (field->type == TYPE_ENUM)
+    {
+      int count;
+      char **choices = _nc_Enum_Choices(field->arg, &count);
+      const char *list = NULL;
+      int i;
+
+      if (choices == NULL)
+	return;
+      result->role = OSC508_ROLE_COMBOBOX;
+      if (count <= MAX_CHOICES)
+	{
+	  for (i = 0; i < count; ++i)
+	    {
+	      const char *choice = _nc_a11y_text(tree, choices[i]);
+
+	      if (choice == NULL)
+		continue;
+	      list = (list
+		      ? osc508_text(tree, "%s, %s", list, choice)
+		      : osc508_text(tree, "one of: %s", choice));
+	    }
+	  result->description = list;
+	}
+      else
+	result->description = osc508_text(tree, "%d choices", count);
+      if (!result->readonly)
+	{
+	  result->custom_actions = choose;
+	  result->custom_action_count = SIZEOF(choose);
+	}
+    }
+  else if (field->type == TYPE_INTEGER
+	   && _nc_Integer_Range(field->arg, &low, &high))
+    {
+      result->description = osc508_text(tree, "from %ld to %ld", low, high);
+    }
+  else if (field->type == TYPE_NUMERIC
+	   && _nc_Numeric_Range(field->arg, &from, &to))
+    {
+      result->description = osc508_text(tree, "from %g to %g", from, to);
+    }
+}
+
 static void
 describe(void *owner, struct osc508_tree *tree, struct osc508_element *root)
 {
@@ -237,6 +308,7 @@ describe(void *owner, struct osc508_tree *tree, struct osc508_element *root)
 			  && !Field_Has_Option(field, O_NULLOK));
       result->invalid = (field == invalid_field);
       result->actions = OSC508_ACTION_CLICK;
+      describe_type(field, tree, result);
       if (!result->secret)
 	describe_value(form, field, tree, result);
       osc508_set_bounds(result,
@@ -247,7 +319,10 @@ describe(void *owner, struct osc508_tree *tree, struct osc508_element *root)
     }
 }
 
-/* Move to the field which a screen reader's user clicked on. */
+/*
+ * Move to the field which a screen reader's user clicked on, or whose value is
+ * to be changed.
+ */
 static void
 act(void *owner, const struct osc508_action *action)
 {
@@ -256,7 +331,8 @@ act(void *owner, const struct osc508_action *action)
   const char *key;
   int i;
 
-  if (action->name != OSC508_ACTION_CLICK
+  if ((action->name != OSC508_ACTION_CLICK
+       && action->name != OSC508_ACTION_CUSTOM)
       || (tree = osc508_tree_new()) == NULL)
     return;
   key = form_key(tree, form, find_heading(form, tree));
@@ -270,6 +346,10 @@ act(void *owner, const struct osc508_action *action)
 	  WINDOW *win = Get_Form_Window(form);
 
 	  (void)set_current_field(form, field);
+	  if (field == form->current && action->name == OSC508_ACTION_CUSTOM)
+	    (void)form_driver(form, ((action->custom_id == PREV_CHOICE)
+				     ? REQ_PREV_CHOICE
+				     : REQ_NEXT_CHOICE));
 	  (void)pos_form_cursor(form);
 	  wsyncup(win);
 	  wrefresh(form->win ? form->win : win);
